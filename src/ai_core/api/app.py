@@ -5,10 +5,12 @@ from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import ValidationError
 
+from ai_core.api.dashboard import DASHBOARD_SECURITY_HEADERS, render_dashboard_html
 from ai_core.contracts import (
+    AppCatalogResponse,
     AuditEvent,
     ControlCenterError,
     ControlCenterSnapshot,
@@ -33,28 +35,36 @@ from ai_core.orchestration_engine import OrchestrationEngine
 
 
 def _build_default_quota_guard(audit_sink: list[AuditEvent]) -> QuotaGuard:
-    default_scopes = [
-        ("financial_ai_lab", "bank-01"),
-        ("financial_ai_lab", "tenant-a"),
-        ("healthcare_ai_lab", "clinic-01"),
+    default_scopes: list[tuple[str, str, int, int, int]] = [
+        ("financial_ai_lab", "bank-01", 1000, 100_000, 100_000),
+        ("financial_ai_lab", "tenant-a", 1000, 100_000, 100_000),
+        ("healthcare_ai_lab", "clinic-01", 1000, 100_000, 100_000),
+        ("financial_ai_lab", "finsight-free", 20, 15_000, 100),
+        ("financial_ai_lab", "finsight-pro", 500, 250_000, 5_000),
+        ("financial_ai_lab", "fraudgraph-free", 25, 20_000, 150),
+        ("financial_ai_lab", "fraudgraph-pro", 600, 300_000, 6_000),
+        ("healthcare_ai_lab", "clinica-free", 15, 12_000, 80),
+        ("healthcare_ai_lab", "clinica-pro", 400, 200_000, 4_000),
     ]
-    budgets = [
-        QuotaBudget(
-            scope=QuotaScope(
-                app_id=app_id,
-                tenant_id=tenant_id,
-                resource=res,
-                window=QuotaWindow.DAY,
-            ),
-            limit=1000 if res == QuotaResource.LLM_REQUESTS else 100_000,
+    budgets: list[QuotaBudget] = []
+    for app_id, tenant_id, req_limit, tok_limit, ops_limit in default_scopes:
+        resource_limits = (
+            (QuotaResource.LLM_REQUESTS, req_limit),
+            (QuotaResource.LLM_TOKENS, tok_limit),
+            (QuotaResource.DATASTORE_OPS, ops_limit),
         )
-        for app_id, tenant_id in default_scopes
-        for res in (
-            QuotaResource.LLM_REQUESTS,
-            QuotaResource.LLM_TOKENS,
-            QuotaResource.DATASTORE_OPS,
-        )
-    ]
+        for res, limit in resource_limits:
+            budgets.append(
+                QuotaBudget(
+                    scope=QuotaScope(
+                        app_id=app_id,
+                        tenant_id=tenant_id,
+                        resource=res,
+                        window=QuotaWindow.DAY,
+                    ),
+                    limit=limit,
+                )
+            )
     return QuotaGuard(budgets, audit_sink=audit_sink)
 
 
@@ -146,6 +156,13 @@ def create_app(
             content={"error_code": exc.code.value, "detail": exc.message},
         )
 
+    @api_app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    async def dashboard_home() -> HTMLResponse:
+        return HTMLResponse(
+            content=render_dashboard_html(),
+            headers=DASHBOARD_SECURITY_HEADERS,
+        )
+
     @api_app.get("/health")
     async def health() -> dict[str, str]:
         env, mode = _resolve_env_and_mode()
@@ -157,6 +174,12 @@ def create_app(
         ctx: Annotated[ExecutionContext, Depends(_execution_context_dependency)],
     ) -> WorkflowRunResult:
         return orch.run(request, context=ctx)
+
+    @api_app.get("/v1/control-center/apps", response_model=AppCatalogResponse)
+    async def control_center_apps(
+        ctx: Annotated[ExecutionContext, Depends(_execution_context_dependency)],
+    ) -> AppCatalogResponse:
+        return cc.list_apps(context=ctx)
 
     @api_app.get("/v1/control-center/snapshot", response_model=ControlCenterSnapshot)
     async def control_center_snapshot(

@@ -8,6 +8,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ## [Unreleased]
 
 ### Added
+- **Issue #08 (`SPEC-008`) — Dashboard Web Unificado (Control Center & Product Labs UI):**
+  - Novos contratos imutáveis em `src/ai_core/contracts/control_center.py` (`AppPlanSummary`, `AppCatalogEntry`, `AppCatalogResponse`) e método somente leitura `ControlCenterService.list_apps` em `src/ai_core/control_center/service.py` isolado por `app_id`.
+  - Interface web zero-build autocontida em `src/ai_core/api/dashboard.py` servida em `GET /` com headers defensivos (`CSP`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), 4 abas interativas (`Control Center`, `FinSight Lab`, `ClinicaKnowledge Lab`, `FraudGraph Lab`) e 12 presets 100% sintéticos.
+  - Novo endpoint `GET /v1/control-center/apps` e escopos demo alinhados aos planos `free_tier`/`pro_tier` em `src/ai_core/api/app.py`.
+  - Suítes `unit`, `integration` (`RT-UI-HEADERS`, `RT-UI-TENANT`, `RT-UI-PII` e guardrail `ast`) e `evals` (`test_web_ui_presets_evals.py`), com evidências em `docs/evidence/issue-08-web-ui-verify.md`.
+
+### Added (Issue #07 — SPEC-007)
 - **Issue #07 (`SPEC-007`) — Terceiro Piloto Consumidor (`FraudGraph` / `financial_ai_lab`):**
   - Hardening preventivo LGPD/PII no Core incluindo `conta_origem` e `conta_destino` em `src/ai_core/data_engine/masking.py`, e `chave_pix`, `conta_bancaria`, `conta_origem` e `conta_destino` em `src/ai_core/governance_engine/logging.py`.
   - Camada fina de produto em `apps/fraudgraph/` (`schemas.py`, `policies.py`, `service.py`, `__init__.py`) consumindo apenas interfaces públicas do Core com dados 100% sintéticos.

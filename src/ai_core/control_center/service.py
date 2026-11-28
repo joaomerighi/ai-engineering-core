@@ -6,6 +6,9 @@ from pathlib import Path
 import yaml
 
 from ai_core.contracts import (
+    AppCatalogEntry,
+    AppCatalogResponse,
+    AppPlanSummary,
     AuditEvent,
     ComponentCatalogEntry,
     ControlCenterError,
@@ -19,6 +22,7 @@ from ai_core.contracts import (
 from ai_core.governance_engine import QuotaGuard, get_execution_context
 
 _DEFAULT_MANIFEST_PATH = Path(__file__).resolve().parents[3] / "catalog" / "core-manifest.yaml"
+_DEFAULT_APPS_CATALOG_DIR = Path(__file__).resolve().parents[3] / "catalog" / "apps"
 
 
 class ControlCenterService:
@@ -28,10 +32,14 @@ class ControlCenterService:
         self,
         *,
         manifest_path: Path | None = None,
+        apps_catalog_dir: Path | None = None,
         quota_guard: QuotaGuard | None = None,
         audit_store: Sequence[AuditEvent] | None = None,
     ) -> None:
         self._manifest_path = manifest_path if manifest_path is not None else _DEFAULT_MANIFEST_PATH
+        self._apps_catalog_dir = (
+            apps_catalog_dir if apps_catalog_dir is not None else _DEFAULT_APPS_CATALOG_DIR
+        )
         self._quota_guard = quota_guard
         self._audit_store: Sequence[AuditEvent] = audit_store if audit_store is not None else ()
 
@@ -128,6 +136,62 @@ class ControlCenterService:
             app_id=ctx.app_id,
             tenant_id=ctx.tenant_id,
             events=scoped_events,
+        )
+
+    def list_apps(
+        self,
+        *,
+        context: ExecutionContext | None = None,
+    ) -> AppCatalogResponse:
+        """Lista manifestos de Product Labs filtrados estritamente pelo app_id ativo."""
+        ctx = context if context is not None else get_execution_context()
+        apps: list[AppCatalogEntry] = []
+        if not self._apps_catalog_dir.exists():
+            return AppCatalogResponse(app_id=ctx.app_id, tenant_id=ctx.tenant_id, apps=apps)
+
+        for manifest_file in sorted(self._apps_catalog_dir.glob("*-manifest.yaml")):
+            try:
+                data = yaml.safe_load(manifest_file.read_text(encoding="utf-8"))
+            except Exception as exc:
+                raise ControlCenterError(
+                    f"Falha ao ler manifesto de app '{manifest_file.name}': {exc}"
+                ) from exc
+            if not isinstance(data, dict) or "app" not in data or not isinstance(data["app"], dict):
+                raise ControlCenterError(f"Manifesto de app inválido em '{manifest_file.name}'.")
+            app_meta = data["app"]
+            app_id = str(app_meta.get("app_id", ""))
+            if app_id != ctx.app_id:
+                continue
+
+            raw_plans = data.get("plans") or {}
+            plans = [
+                AppPlanSummary(
+                    plan_name=str(plan_name),
+                    llm_requests_per_day=int(plan_cfg.get("llm_requests_per_day", 0)),
+                    llm_tokens_per_day=int(plan_cfg.get("llm_tokens_per_day", 0)),
+                    datastore_ops_per_day=int(plan_cfg.get("datastore_ops_per_day", 0)),
+                )
+                for plan_name, plan_cfg in sorted(raw_plans.items())
+                if isinstance(plan_cfg, dict)
+            ]
+            finops = data.get("finops_policy") or {}
+            apps.append(
+                AppCatalogEntry(
+                    id=str(app_meta["id"]),
+                    name=str(app_meta["name"]),
+                    app_id=app_id,
+                    status=str(app_meta["status"]),
+                    version=str(app_meta["version"]),
+                    blueprint=str(app_meta["blueprint"]),
+                    monthly_budget_usd=float(finops.get("monthly_budget_usd", 0.0)),
+                    plans=plans,
+                )
+            )
+
+        return AppCatalogResponse(
+            app_id=ctx.app_id,
+            tenant_id=ctx.tenant_id,
+            apps=apps,
         )
 
 

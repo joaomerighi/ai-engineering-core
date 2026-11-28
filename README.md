@@ -148,8 +148,15 @@ Spec (Agente 1) -> Plan (Agente 1) -> Approve (Humano) -> Build (Agente 2) -> Ve
 make setup   # Cria .venv e instala dependências + ferramentas dev (ruff, pytest)
 make lint    # Executa ruff check e ruff format --check
 make test    # Executa pytest com AI_CORE_LLM_MODE=MOCK
-make run     # Sobe o servidor FastAPI local em modo MOCK (disponível após implementação da API)
+make run     # Sobe o Dashboard Web Unificado + API FastAPI em http://localhost:8000 (modo MOCK)
 ```
+
+### Dashboard Web Unificado (`GET /`)
+Ao rodar `make run` e abrir `http://localhost:8000` (custo `$0.00`, zero Node/npm), o servidor FastAPI expõe um console interativo autocontido com **4 abas**:
+1. **Control Center:** saúde da API (`/health`), catálogo dos `11/11` componentes (`/v1/control-center/snapshot`), Product Labs autorizados no escopo ativo (`/v1/control-center/apps`), saldo de cotas em tempo real e inspetor visual de `trace_id` isolado por `(app_id, tenant_id)`.
+2. **FinSight Lab:** presets sintéticos de auditoria de despesas (`Decimal`, anomalia ML, mascaramento LGPD).
+3. **ClinicaKnowledge Lab:** presets sintéticos de protocolos clínicos (`CitationSource` literal, abstenção `grounded=False`, bloqueio anti-prescrição).
+4. **FraudGraph Lab:** presets sintéticos antifraude com detecção de anomalia (`ml_engine`) e redação `[REDACTED_PII]` para contas origem/destino.
 
 ### Documentos de Referência
 - Regras Multiagente: [`.antigravity/RULES.md`](.antigravity/RULES.md)

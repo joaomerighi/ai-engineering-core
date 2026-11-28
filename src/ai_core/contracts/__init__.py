@@ -9,6 +9,9 @@ from ai_core.contracts.ai import (
 from ai_core.contracts.audit import AuditEvent, AuditOutcome
 from ai_core.contracts.context import Environment, ExecutionContext, LLMMode, generate_trace_id
 from ai_core.contracts.control_center import (
+    AppCatalogEntry,
+    AppCatalogResponse,
+    AppPlanSummary,
     ComponentCatalogEntry,
     ControlCenterSnapshot,
     QuotaSnapshotEntry,
@@ -78,6 +81,9 @@ from ai_core.contracts.quota import (
 )
 
 __all__ = [
+    "AppCatalogEntry",
+    "AppCatalogResponse",
+    "AppPlanSummary",
     "AuditEvent",
     "AuditOutcome",
     "AuditedDecisionContract",
