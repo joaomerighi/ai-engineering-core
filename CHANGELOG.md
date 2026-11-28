@@ -8,6 +8,18 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ## [Unreleased]
 
 ### Added
+- **Issue #02 (`SPEC-002`) — Núcleo Funcional Mínimo (`data_engine` + `ai_engine` + `decision_engine`):**
+  - Novos contratos Pydantic v2 em `src/ai_core/contracts/` (`data.py`, `ai.py`, `decision.py` e novos códigos/exceções em `errors.py`).
+  - `src/ai_core/data_engine/`: validação de limites, normalização determinística com `payload_sha256` e mascaramento prévio LGPD/PII (`mask_records`) antes da IA.
+  - `src/ai_core/ai_engine/`: Model Gateway único (`ModelGateway`) com `MockModelProvider` (`LLMMode.MOCK`), `GeminiFreeModelProvider` *fail-closed* (`LLMMode.GEMINI_FREE`), validação estruturada Pydantic v2, retries limitados com rechecagem de cota via `QuotaGuard` e `AuditEvent`.
+  - `src/ai_core/decision_engine/`: avaliação determinística de regras (`Decimal` para finanças, precedência estrita `REJECTED > REQUIRES_HUMAN_REVIEW > APPROVED` e detecção anti-bypass).
+  - Suítes `unit`, `integration` (incluindo guardrail `ast` do `ADR-001`/`ADR-002`) e `evals` (`RT-DATA-PII`, `RT-AI-QUOTA`, `RT-AI-FAULT`, `RT-DECISION-BYPASS`).
+  - Evidências de verificação registradas em `docs/evidence/issue-02-core-engines-verify.md`.
+
+### Changed (Issue #02)
+- Promoção de `data_engine`, `ai_engine` e `decision_engine` para `status: verified` em `catalog/core-manifest.yaml` e `README.md`.
+
+### Added (Issue #01 — SPEC-001)
 - **Issue #01 (`SPEC-001`) — Núcleo de Contratos & Governance Engine:**
   - Contratos Pydantic v2 imutáveis em `src/ai_core/contracts/` (`ExecutionContext`, `Environment`, `LLMMode`, `QuotaScope`, `QuotaBudget`, `QuotaCheckRequest`, `QuotaCheckResult`, `AuditEvent`, `AuditOutcome` e erros tipados em `errors.py`).
   - Motor transversal `src/ai_core/governance_engine/` com propagação isolada via `contextvars` (`context.py`), logger JSON estruturado com redação de PII e proteção contra Log Injection (`logging.py`), e `QuotaGuard` *fail-closed* com `InMemoryQuotaStore` (`quota.py`).

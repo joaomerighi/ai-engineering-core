@@ -5,7 +5,7 @@ from typing import Any
 
 
 class GovernanceErrorCode(StrEnum):
-    """Códigos determinísticos para falhas de contexto, cota e isolamento."""
+    """Códigos determinísticos para falhas de contexto, cota, dados, IA e decisão."""
 
     MISSING_EXECUTION_CONTEXT = "MISSING_EXECUTION_CONTEXT"
     INVALID_EXECUTION_CONTEXT = "INVALID_EXECUTION_CONTEXT"
@@ -13,6 +13,11 @@ class GovernanceErrorCode(StrEnum):
     QUOTA_STORE_UNAVAILABLE = "QUOTA_STORE_UNAVAILABLE"
     QUOTA_BUDGET_NOT_CONFIGURED = "QUOTA_BUDGET_NOT_CONFIGURED"
     TENANT_ISOLATION_VIOLATION = "TENANT_ISOLATION_VIOLATION"
+    DATA_VALIDATION_ERROR = "DATA_VALIDATION_ERROR"
+    MODEL_GATEWAY_ERROR = "MODEL_GATEWAY_ERROR"
+    MODEL_PROVIDER_UNAVAILABLE = "MODEL_PROVIDER_UNAVAILABLE"
+    STRUCTURED_OUTPUT_VALIDATION_ERROR = "STRUCTURED_OUTPUT_VALIDATION_ERROR"
+    DECISION_POLICY_ERROR = "DECISION_POLICY_ERROR"
 
 
 class CoreGovernanceError(Exception):
@@ -76,10 +81,78 @@ class TenantIsolationError(CoreGovernanceError):
         )
 
 
+class DataValidationError(CoreGovernanceError):
+    """Lançada pelo data_engine quando payload viola limites ou invariantes de schema."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            GovernanceErrorCode.DATA_VALIDATION_ERROR,
+            message,
+            details=details,
+        )
+
+
+class ModelGatewayError(CoreGovernanceError):
+    """Lançada pelo ai_engine quando o provedor falha ou está indisponível (fail-closed)."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        code: GovernanceErrorCode = GovernanceErrorCode.MODEL_GATEWAY_ERROR,
+        transient: bool = False,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(code, message, details=details)
+        self.transient = transient
+
+
+class StructuredOutputValidationError(ModelGatewayError):
+    """Lançada quando a resposta do modelo falha na validação estrita Pydantic v2."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            message,
+            code=GovernanceErrorCode.STRUCTURED_OUTPUT_VALIDATION_ERROR,
+            transient=False,
+            details=details,
+        )
+
+
+class DecisionPolicyError(CoreGovernanceError):
+    """Lançada pelo decision_engine em falhas determinísticas de política ou cálculo."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            GovernanceErrorCode.DECISION_POLICY_ERROR,
+            message,
+            details=details,
+        )
+
+
 __all__ = [
     "CoreGovernanceError",
+    "DataValidationError",
+    "DecisionPolicyError",
     "GovernanceErrorCode",
     "MissingExecutionContextError",
+    "ModelGatewayError",
     "QuotaExceededError",
+    "StructuredOutputValidationError",
     "TenantIsolationError",
 ]

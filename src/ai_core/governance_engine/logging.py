@@ -42,6 +42,15 @@ _SENSITIVE_KEYS: frozenset[str] = frozenset(
     }
 )
 
+_SAFE_TELEMETRY_KEYS: frozenset[str] = frozenset(
+    {
+        "estimated_tokens",
+        "max_output_tokens",
+        "tokens_in",
+        "tokens_out",
+    }
+)
+
 _SENSITIVE_KEY_FRAGMENTS: tuple[str, ...] = (
     "password",
     "passwd",
@@ -82,6 +91,8 @@ def _is_sensitive_key(key: str | None) -> bool:
     if not key:
         return False
     normalized = key.strip().lower()
+    if normalized in _SAFE_TELEMETRY_KEYS:
+        return False
     if normalized in _SENSITIVE_KEYS:
         return True
     return any(fragment in normalized for fragment in _SENSITIVE_KEY_FRAGMENTS)
