@@ -74,10 +74,17 @@ def _default_workflow_mock_provider() -> MockModelProvider:
         )
 
     def _health_handler(req: ModelInferenceRequest, ctx: ExecutionContext) -> RawModelResponse:
+        records = req.sanitized_payload.normalized_records
+        raw_cat = records[0].get("category") if records else None
+        category = (
+            str(raw_cat).strip()
+            if isinstance(raw_cat, str) and raw_cat.strip()
+            else "clinical_triage"
+        )
         return RawModelResponse(
             raw_text=json.dumps(
                 {
-                    "category": "clinical_triage",
+                    "category": category,
                     "summary": f"healthcare_triage:{ctx.tenant_id}",
                     "confidence": 0.91,
                 }

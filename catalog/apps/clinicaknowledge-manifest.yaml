@@ -1,0 +1,57 @@
+schema_version: "1.0.0"
+
+app:
+  id: "clinicaknowledge"
+  name: "ClinicaKnowledge — Protocolos Clínicos com Proveniência e HITL"
+  app_id: "healthcare_ai_lab"
+  package_path: "apps/clinicaknowledge"
+  status: "verified"
+  version: "0.1.0"
+  blueprint: "docs/blueprint/clinicaknowledge-pilot-v1.md"
+
+finops_policy:
+  monthly_budget_usd: 0.0
+  ci_llm_mode: "MOCK"
+  fail_closed: true
+
+plans:
+  free_tier:
+    llm_requests_per_day: 15
+    llm_tokens_per_day: 12000
+    datastore_ops_per_day: 80
+  pro_tier:
+    llm_requests_per_day: 400
+    llm_tokens_per_day: 200000
+    datastore_ops_per_day: 4000
+
+clinical_safety_rules:
+  autonomous_diagnosis_allowed: false
+  blocked_categories:
+    - "autonomous_prescription"
+    - "unsafe_dosage_override"
+    - "unverified_diagnosis"
+  hitl_categories:
+    - "clinical_triage"
+  min_confidence_for_auto_approve: 0.90
+  require_hitl_on_pii_masked: true
+  escalate_hitl_on_abstention: true
+
+consumed_core_entrypoints:
+  - "ai_core.contracts"
+  - "ai_core.api"
+  - "ai_core.governance_engine"
+  - "ai_core.orchestration_engine"
+  - "ai_core.control_center"
+
+forbidden_imports:
+  - "ai_core.ai_engine"
+  - "ai_core.data_engine"
+  - "ai_core.decision_engine"
+  - "ai_core.document_engine"
+  - "ai_core.knowledge_engine"
+  - "ai_core.ml_engine"
+
+test_suites:
+  - "tests/unit/test_clinicaknowledge_domain.py"
+  - "tests/integration/test_clinicaknowledge_e2e.py"
+  - "tests/evals/test_clinicaknowledge_evals.py"

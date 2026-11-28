@@ -164,3 +164,4 @@ make run     # Sobe o servidor FastAPI local em modo MOCK (disponível após imp
 | Piloto | `app_id` | Pacote | Manifesto | Blueprint | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **FinSight** (Auditoria & Triagem de Despesas) | `financial_ai_lab` | `apps/finsight` | [`catalog/apps/finsight-manifest.yaml`](catalog/apps/finsight-manifest.yaml) | [`docs/blueprint/finsight-pilot-v1.md`](docs/blueprint/finsight-pilot-v1.md) | `verified` |
+| **ClinicaKnowledge** (Protocolos Clínicos & HITL) | `healthcare_ai_lab` | `apps/clinicaknowledge` | [`catalog/apps/clinicaknowledge-manifest.yaml`](catalog/apps/clinicaknowledge-manifest.yaml) | [`docs/blueprint/clinicaknowledge-pilot-v1.md`](docs/blueprint/clinicaknowledge-pilot-v1.md) | `verified` |

@@ -8,6 +8,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ## [Unreleased]
 
 ### Added
+- **Issue #06 (`SPEC-006`) — Segundo Piloto Consumidor (`ClinicaKnowledge` / `healthcare_ai_lab`):**
+  - Camada fina de produto em `apps/clinicaknowledge/` (`schemas.py`, `policies.py`, `service.py`, `__init__.py`) consumindo apenas interfaces públicas do Core com dados 100% sintéticos.
+  - Política clínica determinística bloqueando diagnóstico/prescrição autônoma (`REJECTED`) e exigindo `REQUIRES_HUMAN_REVIEW` em triagem clínica, PHI mascarado e abstenção (`grounded=False`).
+  - Ajuste compatível no `_health_handler` em `src/ai_core/orchestration_engine/runner.py` para eco determinístico de categoria em modo `MOCK`.
+  - Manifesto em `catalog/apps/clinicaknowledge-manifest.yaml` e blueprint com diagrama Mermaid em `docs/blueprint/clinicaknowledge-pilot-v1.md`.
+  - Suítes `unit`, `integration` (`RT-CLINICA-PHI`, `RT-CLINICA-TENANT`, `RT-CLINICA-QUOTA` + guardrail `ast` em `apps/clinicaknowledge/`) e `evals` (`test_clinicaknowledge_evals.py`), com evidências em `docs/evidence/issue-06-clinicaknowledge-verify.md`.
+
+### Added (Issue #05 — SPEC-005)
 - **Issue #05 (`SPEC-005`) — Primeiro Piloto Consumidor (`FinSight` / `financial_ai_lab`):**
   - Camada fina de produto em `apps/finsight/` (`schemas.py`, `policies.py`, `service.py`, `__init__.py`) consumindo exclusivamente interfaces públicas do Core sem duplicação de motores.
   - Suporte opcional de grounding de política (`document_engine` + `knowledge_engine`) e eco determinístico de categoria no `financial_triage_v1` em `src/ai_core/orchestration_engine/runner.py`.
