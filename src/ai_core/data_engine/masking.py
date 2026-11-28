@@ -24,6 +24,8 @@ _LGPD_SENSITIVE_KEYS: frozenset[str] = frozenset(
         "cns",
         "conta",
         "conta_bancaria",
+        "conta_destino",
+        "conta_origem",
         "cpf",
         "credit_card",
         "crm",

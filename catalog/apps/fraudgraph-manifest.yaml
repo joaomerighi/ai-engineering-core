@@ -1,0 +1,62 @@
+schema_version: "1.0.0"
+
+app:
+  id: "fraudgraph"
+  name: "FraudGraph — Triagem Antifraude e Anomalias Transacionais"
+  app_id: "financial_ai_lab"
+  package_path: "apps/fraudgraph"
+  status: "verified"
+  version: "0.1.0"
+  blueprint: "docs/blueprint/fraudgraph-pilot-v1.md"
+
+finops_policy:
+  monthly_budget_usd: 0.0
+  ci_llm_mode: "MOCK"
+  fail_closed: true
+
+plans:
+  free_tier:
+    llm_requests_per_day: 25
+    llm_tokens_per_day: 20000
+    datastore_ops_per_day: 150
+    amount_hitl_threshold_brl: "2500.00"
+    max_allowed_amount_brl: "15000.00"
+  pro_tier:
+    llm_requests_per_day: 600
+    llm_tokens_per_day: 300000
+    datastore_ops_per_day: 6000
+    amount_hitl_threshold_brl: "10000.00"
+    max_allowed_amount_brl: "100000.00"
+
+decision_rules:
+  blocked_categories:
+    - "account_takeover_confirmed"
+    - "money_laundering_pattern"
+    - "sanctioned_entity"
+  hitl_categories:
+    - "crypto_offramp_unverified"
+    - "high_risk_device_swap"
+  min_confidence_for_auto_approve: 0.85
+  require_hitl_on_pii_masked: true
+  escalate_hitl_on_ml_anomaly: true
+  escalate_hitl_on_policy_abstention: true
+
+consumed_core_entrypoints:
+  - "ai_core.contracts"
+  - "ai_core.api"
+  - "ai_core.governance_engine"
+  - "ai_core.orchestration_engine"
+  - "ai_core.control_center"
+
+forbidden_imports:
+  - "ai_core.ai_engine"
+  - "ai_core.data_engine"
+  - "ai_core.decision_engine"
+  - "ai_core.document_engine"
+  - "ai_core.knowledge_engine"
+  - "ai_core.ml_engine"
+
+test_suites:
+  - "tests/unit/test_fraudgraph_domain.py"
+  - "tests/integration/test_fraudgraph_e2e.py"
+  - "tests/evals/test_fraudgraph_evals.py"

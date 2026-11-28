@@ -8,6 +8,14 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ## [Unreleased]
 
 ### Added
+- **Issue #07 (`SPEC-007`) — Terceiro Piloto Consumidor (`FraudGraph` / `financial_ai_lab`):**
+  - Hardening preventivo LGPD/PII no Core incluindo `conta_origem` e `conta_destino` em `src/ai_core/data_engine/masking.py`, e `chave_pix`, `conta_bancaria`, `conta_origem` e `conta_destino` em `src/ai_core/governance_engine/logging.py`.
+  - Camada fina de produto em `apps/fraudgraph/` (`schemas.py`, `policies.py`, `service.py`, `__init__.py`) consumindo apenas interfaces públicas do Core com dados 100% sintéticos.
+  - Integração determinística com `ml_engine` (`DeterministicAnomalyDetector`), `ai_engine` (`MOCK`), regras em `Decimal` (`REJECTED > REQUIRES_HUMAN_REVIEW > APPROVED`) e planos `free_tier`/`pro_tier`.
+  - Manifesto em `catalog/apps/fraudgraph-manifest.yaml` e blueprint com diagrama Mermaid em `docs/blueprint/fraudgraph-pilot-v1.md`.
+  - Suítes `unit`, `integration` (`RT-FRAUD-PII`, `RT-FRAUD-TENANT`, `RT-FRAUD-QUOTA` + guardrail `ast` em `apps/fraudgraph/`) e `evals` (`test_fraudgraph_evals.py`), com evidências em `docs/evidence/issue-07-fraudgraph-verify.md`.
+
+### Added (Issue #06 — SPEC-006)
 - **Issue #06 (`SPEC-006`) — Segundo Piloto Consumidor (`ClinicaKnowledge` / `healthcare_ai_lab`):**
   - Camada fina de produto em `apps/clinicaknowledge/` (`schemas.py`, `policies.py`, `service.py`, `__init__.py`) consumindo apenas interfaces públicas do Core com dados 100% sintéticos.
   - Política clínica determinística bloqueando diagnóstico/prescrição autônoma (`REJECTED`) e exigindo `REQUIRES_HUMAN_REVIEW` em triagem clínica, PHI mascarado e abstenção (`grounded=False`).
