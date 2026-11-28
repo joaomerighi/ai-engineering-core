@@ -1,0 +1,54 @@
+name: CI — Quality, Catalog & Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AI_CORE_ENV: test
+  AI_CORE_LLM_MODE: MOCK
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  quality-and-tests:
+    name: Lint, Catalog Sanity & Pytest (Python 3.12 / MOCK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+
+      - name: Install project and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run Ruff lint check
+        run: ruff check .
+
+      - name: Run Ruff format check
+        run: ruff format --check .
+
+      - name: Validate YAML catalog files
+        run: |
+          python -c "import pathlib, yaml; [yaml.safe_load(p.read_text(encoding='utf-8')) for p in sorted(pathlib.Path('catalog').glob('*.yaml'))]"
+
+      - name: Run Pytest (MOCK mode)
+        run: pytest -v

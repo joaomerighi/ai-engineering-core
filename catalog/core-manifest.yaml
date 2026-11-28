@@ -1,0 +1,386 @@
+schema_version: "1.0.0"
+
+project:
+  id: "project-0-ai-eng-core"
+  name: "AI Engineering Core"
+  version: "0.1.0"
+  python_version: "3.12"
+  product_labs:
+    - "financial_ai_lab"
+    - "healthcare_ai_lab"
+
+finops_policy:
+  monthly_budget_usd: 0.0
+  default_llm_mode: "MOCK"
+  ci_llm_mode: "MOCK"
+  fail_closed: true
+
+components:
+  - id: "contracts"
+    name: "Shared Contracts Kernel"
+    kind: "shared_kernel"
+    layer: "kernel"
+    package_path: "src/ai_core/contracts"
+    status: "verified"
+    determinism_profile: "deterministic"
+    owner_agent: "agent_2"
+    responsibility: "Define DTOs Pydantic v2 imutáveis, contexto de execução (app_id, tenant_id, trace_id), enums e erros tipados entre motores."
+    inputs:
+      - "Dados brutos validados na borda"
+    outputs:
+      - "Contratos tipados imutáveis"
+    allowed_dependencies: []
+    forbidden_dependencies:
+      - "data_engine"
+      - "document_engine"
+      - "ai_engine"
+      - "knowledge_engine"
+      - "ml_engine"
+      - "decision_engine"
+      - "orchestration_engine"
+      - "governance_engine"
+      - "api"
+      - "control_center"
+    quota_profile:
+      uses_llm: false
+      mock_supported: true
+      cost_tier: "zero_cost_local"
+    related_adrs:
+      - "ADR-001"
+      - "ADR-003"
+    test_suites:
+      - "unit"
+
+  - id: "governance_engine"
+    name: "Governance Engine"
+    kind: "engine"
+    layer: "transversal"
+    package_path: "src/ai_core/governance_engine"
+    status: "verified"
+    determinism_profile: "deterministic"
+    owner_agent: "agent_2"
+    responsibility: "Motor transversal responsável por propagação de ExecutionContext, logging JSON estruturado com redação de PII, trava de cota fail-closed e trilha de auditoria."
+    inputs:
+      - "ExecutionContext"
+      - "QuotaBudget"
+      - "AuditEvent"
+    outputs:
+      - "QuotaCheckResult"
+      - "StructuredAuditLog"
+    allowed_dependencies:
+      - "contracts"
+    forbidden_dependencies:
+      - "ai_engine"
+      - "orchestration_engine"
+      - "api"
+    quota_profile:
+      uses_llm: false
+      mock_supported: true
+      cost_tier: "zero_cost_local"
+    related_adrs:
+      - "ADR-001"
+      - "ADR-003"
+      - "ADR-004"
+    test_suites:
+      - "unit"
+      - "integration"
+
+  - id: "data_engine"
+    name: "Data Engine"
+    kind: "engine"
+    layer: "core_engine"
+    package_path: "src/ai_core/data_engine"
+    status: "scaffolded"
+    determinism_profile: "deterministic"
+    owner_agent: "agent_2"
+    responsibility: "Ingestão, normalização, validação tabular e persistência isolada por (app_id, tenant_id) dentro dos limites do Firebase Spark ou adaptador local."
+    inputs:
+      - "ExecutionContext"
+      - "TabularPayloadContract"
+    outputs:
+      - "NormalizedDatasetContract"
+    allowed_dependencies:
+      - "contracts"
+      - "governance_engine"
+    forbidden_dependencies:
+      - "ai_engine"
+      - "decision_engine"
+      - "api"
+    quota_profile:
+      uses_llm: false
+      mock_supported: true
+      cost_tier: "free_tier_guarded"
+    related_adrs:
+      - "ADR-001"
+      - "ADR-003"
+      - "ADR-004"
+    test_suites:
+      - "unit"
+      - "integration"
+
+  - id: "document_engine"
+    name: "Document Engine"
+    kind: "engine"
+    layer: "core_engine"
+    package_path: "src/ai_core/document_engine"
+    status: "scaffolded"
+    determinism_profile: "deterministic"
+    owner_agent: "agent_2"
+    responsibility: "Parsing, extração determinística, hash de integridade e chunking de documentos preservando metadados de página e proveniência."
+    inputs:
+      - "ExecutionContext"
+      - "RawDocumentContract"
+    outputs:
+      - "DocumentChunksContract"
+    allowed_dependencies:
+      - "contracts"
+      - "governance_engine"
+    forbidden_dependencies:
+      - "ai_engine"
+      - "decision_engine"
+      - "api"
+    quota_profile:
+      uses_llm: false
+      mock_supported: true
+      cost_tier: "zero_cost_local"
+    related_adrs:
+      - "ADR-001"
+      - "ADR-003"
+    test_suites:
+      - "unit"
+      - "integration"
+
+  - id: "ai_engine"
+    name: "AI Engine (Model Gateway)"
+    kind: "engine"
+    layer: "core_engine"
+    package_path: "src/ai_core/ai_engine"
+    status: "scaffolded"
+    determinism_profile: "probabilistic_guarded"
+    owner_agent: "agent_2"
+    responsibility: "Model Gateway único para provedores LLM (MOCK e GEMINI_FREE), versionamento de prompts, validação estruturada Pydantic v2 e contabilização de tokens."
+    inputs:
+      - "ExecutionContext"
+      - "ModelInferenceRequest"
+    outputs:
+      - "ModelInferenceCandidate"
+    allowed_dependencies:
+      - "contracts"
+      - "governance_engine"
+    forbidden_dependencies:
+      - "data_engine"
+      - "decision_engine"
+      - "api"
+    quota_profile:
+      uses_llm: true
+      mock_supported: true
+      cost_tier: "free_tier_guarded"
+    related_adrs:
+      - "ADR-001"
+      - "ADR-002"
+      - "ADR-003"
+      - "ADR-004"
+    test_suites:
+      - "unit"
+      - "integration"
+      - "evals"
+
+  - id: "knowledge_engine"
+    name: "Knowledge Engine"
+    kind: "engine"
+    layer: "core_engine"
+    package_path: "src/ai_core/knowledge_engine"
+    status: "scaffolded"
+    determinism_profile: "hybrid_reproducible"
+    owner_agent: "agent_2"
+    responsibility: "Indexação e recuperação contextual (RAG) com isolamento estrito por (app_id, tenant_id) e rastreabilidade obrigatória de fontes."
+    inputs:
+      - "ExecutionContext"
+      - "DocumentChunksContract"
+      - "RetrievalQueryContract"
+    outputs:
+      - "GroundedEvidenceContract"
+    allowed_dependencies:
+      - "contracts"
+      - "governance_engine"
+      - "ai_engine"
+    forbidden_dependencies:
+      - "decision_engine"
+      - "api"
+    quota_profile:
+      uses_llm: true
+      mock_supported: true
+      cost_tier: "free_tier_guarded"
+    related_adrs:
+      - "ADR-001"
+      - "ADR-002"
+      - "ADR-004"
+    test_suites:
+      - "unit"
+      - "integration"
+      - "evals"
+
+  - id: "ml_engine"
+    name: "ML Engine"
+    kind: "engine"
+    layer: "core_engine"
+    package_path: "src/ai_core/ml_engine"
+    status: "scaffolded"
+    determinism_profile: "hybrid_reproducible"
+    owner_agent: "agent_2"
+    responsibility: "Execução de modelos estatísticos e de ML clássicos reproduzíveis (scoring, classificação tabular, detecção de anomalias) separados de LLMs."
+    inputs:
+      - "ExecutionContext"
+      - "FeatureVectorContract"
+    outputs:
+      - "MLPredictionContract"
+    allowed_dependencies:
+      - "contracts"
+      - "governance_engine"
+    forbidden_dependencies:
+      - "ai_engine"
+      - "api"
+    quota_profile:
+      uses_llm: false
+      mock_supported: true
+      cost_tier: "zero_cost_local"
+    related_adrs:
+      - "ADR-001"
+      - "ADR-003"
+    test_suites:
+      - "unit"
+      - "evals"
+
+  - id: "decision_engine"
+    name: "Decision Engine"
+    kind: "engine"
+    layer: "core_engine"
+    package_path: "src/ai_core/decision_engine"
+    status: "scaffolded"
+    determinism_profile: "deterministic"
+    owner_agent: "agent_2"
+    responsibility: "Regras de negócio determinísticas, cálculos precisos, validação de invariantes sobre saídas probabilísticas e políticas de escalonamento Human-in-the-Loop (HITL)."
+    inputs:
+      - "ExecutionContext"
+      - "ModelInferenceCandidate"
+      - "MLPredictionContract"
+      - "GroundedEvidenceContract"
+    outputs:
+      - "AuditedDecisionContract"
+    allowed_dependencies:
+      - "contracts"
+      - "governance_engine"
+    forbidden_dependencies:
+      - "ai_engine"
+      - "api"
+    quota_profile:
+      uses_llm: false
+      mock_supported: true
+      cost_tier: "zero_cost_local"
+    related_adrs:
+      - "ADR-001"
+      - "ADR-003"
+    test_suites:
+      - "unit"
+      - "integration"
+      - "evals"
+
+  - id: "orchestration_engine"
+    name: "Orchestration Engine"
+    kind: "engine"
+    layer: "core_engine"
+    package_path: "src/ai_core/orchestration_engine"
+    status: "scaffolded"
+    determinism_profile: "deterministic"
+    owner_agent: "agent_2"
+    responsibility: "Orquestração de workflows multi-etapas entre motores com máquina de estados, idempotência por trace_id, timeouts e tratamento de falhas."
+    inputs:
+      - "ExecutionContext"
+      - "WorkflowRequestContract"
+    outputs:
+      - "WorkflowExecutionResult"
+    allowed_dependencies:
+      - "contracts"
+      - "governance_engine"
+      - "data_engine"
+      - "document_engine"
+      - "knowledge_engine"
+      - "ai_engine"
+      - "ml_engine"
+      - "decision_engine"
+    forbidden_dependencies:
+      - "api"
+    quota_profile:
+      uses_llm: false
+      mock_supported: true
+      cost_tier: "zero_cost_local"
+    related_adrs:
+      - "ADR-001"
+      - "ADR-003"
+      - "ADR-004"
+    test_suites:
+      - "unit"
+      - "integration"
+
+  - id: "api"
+    name: "FastAPI Interface Layer"
+    kind: "interface"
+    layer: "interface"
+    package_path: "src/ai_core/api"
+    status: "scaffolded"
+    determinism_profile: "deterministic"
+    owner_agent: "agent_2"
+    responsibility: "Camada HTTP/JSON (FastAPI) para entrada de requisições dos Product Labs, validação de headers/contexto e exposição de endpoints versionados."
+    inputs:
+      - "HTTP Requests"
+    outputs:
+      - "JSON Responses"
+    allowed_dependencies:
+      - "contracts"
+      - "governance_engine"
+      - "orchestration_engine"
+      - "control_center"
+    forbidden_dependencies:
+      - "ai_engine"
+      - "data_engine"
+    quota_profile:
+      uses_llm: false
+      mock_supported: true
+      cost_tier: "zero_cost_local"
+    related_adrs:
+      - "ADR-001"
+      - "ADR-004"
+    test_suites:
+      - "unit"
+      - "integration"
+
+  - id: "control_center"
+    name: "Control Center"
+    kind: "observability"
+    layer: "control_plane"
+    package_path: "src/ai_core/control_center"
+    status: "scaffolded"
+    determinism_profile: "deterministic"
+    owner_agent: "agent_4"
+    responsibility: "Agregação de metadados vivos do catálogo, status dos 8 motores, consumo de cotas FinOps e saúde operacional para os Product Labs."
+    inputs:
+      - "catalog/core-manifest.yaml"
+      - "GovernanceTelemetry"
+    outputs:
+      - "ControlCenterSnapshot"
+    allowed_dependencies:
+      - "contracts"
+      - "governance_engine"
+    forbidden_dependencies:
+      - "ai_engine"
+      - "orchestration_engine"
+    quota_profile:
+      uses_llm: false
+      mock_supported: true
+      cost_tier: "zero_cost_local"
+    related_adrs:
+      - "ADR-001"
+      - "ADR-004"
+    test_suites:
+      - "unit"
+      - "integration"

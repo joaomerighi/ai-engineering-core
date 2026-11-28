@@ -1,0 +1,153 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://ai-eng-core.local/schemas/manifest.schema.yaml
+title: AI Eng Core Component Manifest Schema
+description: Schema formal para catalogação auditável de motores, camadas e metadados FinOps do Project 0.
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - project
+  - finops_policy
+  - components
+
+properties:
+  schema_version:
+    type: string
+    pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+  project:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - name
+      - version
+      - python_version
+      - product_labs
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      version:
+        type: string
+      python_version:
+        type: string
+      product_labs:
+        type: array
+        minItems: 1
+        items:
+          type: string
+  finops_policy:
+    type: object
+    additionalProperties: false
+    required:
+      - monthly_budget_usd
+      - default_llm_mode
+      - ci_llm_mode
+      - fail_closed
+    properties:
+      monthly_budget_usd:
+        type: number
+        minimum: 0
+        maximum: 0
+      default_llm_mode:
+        type: string
+        enum: ["MOCK", "GEMINI_FREE"]
+      ci_llm_mode:
+        type: string
+        const: "MOCK"
+      fail_closed:
+        type: boolean
+        const: true
+  components:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - kind
+        - layer
+        - package_path
+        - status
+        - determinism_profile
+        - owner_agent
+        - responsibility
+        - inputs
+        - outputs
+        - allowed_dependencies
+        - forbidden_dependencies
+        - quota_profile
+        - related_adrs
+        - test_suites
+      properties:
+        id:
+          type: string
+          pattern: "^[a-z][a-z0-9_]*$"
+        name:
+          type: string
+        kind:
+          type: string
+          enum: ["engine", "shared_kernel", "interface", "observability"]
+        layer:
+          type: string
+          enum: ["kernel", "interface", "core_engine", "transversal", "control_plane"]
+        package_path:
+          type: string
+          pattern: "^src/ai_core(/[a-z_]+)?$"
+        status:
+          type: string
+          enum: ["scaffolded", "specified", "implemented", "verified", "deprecated"]
+        determinism_profile:
+          type: string
+          enum: ["deterministic", "hybrid_reproducible", "probabilistic_guarded"]
+        owner_agent:
+          type: string
+          enum: ["agent_1", "agent_2", "agent_3", "agent_4"]
+        responsibility:
+          type: string
+          minLength: 10
+        inputs:
+          type: array
+          items:
+            type: string
+        outputs:
+          type: array
+          items:
+            type: string
+        allowed_dependencies:
+          type: array
+          items:
+            type: string
+        forbidden_dependencies:
+          type: array
+          items:
+            type: string
+        quota_profile:
+          type: object
+          additionalProperties: false
+          required:
+            - uses_llm
+            - mock_supported
+            - cost_tier
+          properties:
+            uses_llm:
+              type: boolean
+            mock_supported:
+              type: boolean
+            cost_tier:
+              type: string
+              enum: ["zero_cost_local", "free_tier_guarded"]
+        related_adrs:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            pattern: "^ADR-[0-9]{3}$"
+        test_suites:
+          type: array
+          items:
+            type: string
+            enum: ["unit", "integration", "evals"]
