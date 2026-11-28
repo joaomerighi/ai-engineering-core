@@ -21,16 +21,30 @@ from ai_core.contracts.decision import (
     RuleEvaluation,
     RuleSeverity,
 )
+from ai_core.contracts.document import (
+    DocumentFormat,
+    DocumentInput,
+    DocumentQualityIssue,
+    ExtractedDocument,
+)
 from ai_core.contracts.errors import (
     CoreGovernanceError,
     DataValidationError,
     DecisionPolicyError,
+    DocumentExtractionError,
     GovernanceErrorCode,
+    KnowledgeRetrievalError,
     MissingExecutionContextError,
     ModelGatewayError,
     QuotaExceededError,
     StructuredOutputValidationError,
     TenantIsolationError,
+)
+from ai_core.contracts.knowledge import (
+    CitationSource,
+    DocumentChunk,
+    KnowledgeAnswer,
+    KnowledgeQuery,
 )
 from ai_core.contracts.quota import (
     QuotaBudget,
@@ -45,6 +59,7 @@ __all__ = [
     "AuditEvent",
     "AuditOutcome",
     "AuditedDecisionContract",
+    "CitationSource",
     "CoreGovernanceError",
     "DataPayloadContract",
     "DataSourceType",
@@ -52,9 +67,18 @@ __all__ = [
     "DecisionPolicy",
     "DecisionPolicyError",
     "DecisionStatus",
+    "DocumentChunk",
+    "DocumentExtractionError",
+    "DocumentFormat",
+    "DocumentInput",
+    "DocumentQualityIssue",
     "Environment",
     "ExecutionContext",
+    "ExtractedDocument",
     "GovernanceErrorCode",
+    "KnowledgeAnswer",
+    "KnowledgeQuery",
+    "KnowledgeRetrievalError",
     "LLMMode",
     "MaskingReport",
     "MissingExecutionContextError",

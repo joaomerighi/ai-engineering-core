@@ -123,9 +123,9 @@ Fonte canônica de metadados: [`catalog/core-manifest.yaml`](catalog/core-manife
 | `contracts` | Kernel | `src/ai_core/contracts` | Determinístico | `verified` |
 | `governance_engine` | Transversal | `src/ai_core/governance_engine` | Determinístico | `verified` |
 | `data_engine` | Core Engine | `src/ai_core/data_engine` | Determinístico | `verified` |
-| `document_engine` | Core Engine | `src/ai_core/document_engine` | Determinístico | `scaffolded` |
+| `document_engine` | Core Engine | `src/ai_core/document_engine` | Determinístico | `verified` |
 | `ai_engine` | Core Engine | `src/ai_core/ai_engine` | Probabilístico (Guarded) | `verified` |
-| `knowledge_engine` | Core Engine | `src/ai_core/knowledge_engine` | Híbrido Reprodutível | `scaffolded` |
+| `knowledge_engine` | Core Engine | `src/ai_core/knowledge_engine` | Híbrido Reprodutível | `verified` |
 | `ml_engine` | Core Engine | `src/ai_core/ml_engine` | Híbrido Reprodutível | `scaffolded` |
 | `decision_engine` | Core Engine | `src/ai_core/decision_engine` | Determinístico | `verified` |
 | `orchestration_engine` | Core Engine | `src/ai_core/orchestration_engine` | Determinístico | `scaffolded` |

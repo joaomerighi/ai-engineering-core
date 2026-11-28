@@ -8,6 +8,17 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ## [Unreleased]
 
 ### Added
+- **Issue #03 (`SPEC-003`) — Document Engine & Knowledge Engine:**
+  - Novos contratos Pydantic v2 em `src/ai_core/contracts/` (`document.py`, `knowledge.py` e `DocumentExtractionError`/`KnowledgeRetrievalError` em `errors.py`).
+  - `src/ai_core/document_engine/`: extração determinística offline para TXT, Markdown, CSV, JSON e PDF (`SafeOfflinePdfExtractor`), cálculo de `content_sha256` e detecção de inconsistências (`DocumentQualityIssue`).
+  - `src/ai_core/knowledge_engine/`: chunking determinístico com offsets e seções (`chunker.py`), armazenamento isolado por `(app_id, tenant_id)` (`store.py`), recuperação com citações literais obrigatórias, abstenção explícita (`grounded=False`) e síntese opcional validada via `ModelGateway` em modo `MOCK` (`retriever.py`).
+  - Suítes `unit`, `integration` (incluindo guardrail `ast` estrito contra `catalog/core-manifest.yaml`) e `evals` (`RT-DOC-MALFORMED`, `RT-KNOW-TENANT`, fidelidade de citação e abstenção).
+  - Evidências de verificação registradas em `docs/evidence/issue-03-doc-knowledge-verify.md`.
+
+### Changed (Issue #03)
+- Promoção de `document_engine` e `knowledge_engine` para `status: verified` em `catalog/core-manifest.yaml` e `README.md`.
+
+### Added (Issue #02 — SPEC-002)
 - **Issue #02 (`SPEC-002`) — Núcleo Funcional Mínimo (`data_engine` + `ai_engine` + `decision_engine`):**
   - Novos contratos Pydantic v2 em `src/ai_core/contracts/` (`data.py`, `ai.py`, `decision.py` e novos códigos/exceções em `errors.py`).
   - `src/ai_core/data_engine/`: validação de limites, normalização determinística com `payload_sha256` e mascaramento prévio LGPD/PII (`mask_records`) antes da IA.

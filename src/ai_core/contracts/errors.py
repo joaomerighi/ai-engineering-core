@@ -18,6 +18,8 @@ class GovernanceErrorCode(StrEnum):
     MODEL_PROVIDER_UNAVAILABLE = "MODEL_PROVIDER_UNAVAILABLE"
     STRUCTURED_OUTPUT_VALIDATION_ERROR = "STRUCTURED_OUTPUT_VALIDATION_ERROR"
     DECISION_POLICY_ERROR = "DECISION_POLICY_ERROR"
+    DOCUMENT_EXTRACTION_ERROR = "DOCUMENT_EXTRACTION_ERROR"
+    KNOWLEDGE_RETRIEVAL_ERROR = "KNOWLEDGE_RETRIEVAL_ERROR"
 
 
 class CoreGovernanceError(Exception):
@@ -145,11 +147,45 @@ class DecisionPolicyError(CoreGovernanceError):
         )
 
 
+class DocumentExtractionError(CoreGovernanceError):
+    """Lançada pelo document_engine quando o documento é inválido, corrompido ou ilegível."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            GovernanceErrorCode.DOCUMENT_EXTRACTION_ERROR,
+            message,
+            details=details,
+        )
+
+
+class KnowledgeRetrievalError(CoreGovernanceError):
+    """Lançada pelo knowledge_engine em falhas de recuperação ou citação inválida."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            GovernanceErrorCode.KNOWLEDGE_RETRIEVAL_ERROR,
+            message,
+            details=details,
+        )
+
+
 __all__ = [
     "CoreGovernanceError",
     "DataValidationError",
     "DecisionPolicyError",
+    "DocumentExtractionError",
     "GovernanceErrorCode",
+    "KnowledgeRetrievalError",
     "MissingExecutionContextError",
     "ModelGatewayError",
     "QuotaExceededError",
