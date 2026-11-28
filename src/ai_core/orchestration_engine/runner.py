@@ -53,10 +53,15 @@ class _WorkflowTriageOutput(BaseModel):
 
 def _default_workflow_mock_provider() -> MockModelProvider:
     def _fin_handler(req: ModelInferenceRequest, ctx: ExecutionContext) -> RawModelResponse:
+        records = req.sanitized_payload.normalized_records
+        raw_cat = records[0].get("category") if records else None
+        category = (
+            str(raw_cat).strip() if isinstance(raw_cat, str) and raw_cat.strip() else "standard"
+        )
         return RawModelResponse(
             raw_text=json.dumps(
                 {
-                    "category": "standard",
+                    "category": category,
                     "summary": f"financial_triage:{ctx.tenant_id}",
                     "confidence": 0.93,
                 }
@@ -307,6 +312,27 @@ class OrchestrationEngine:
             traces=traces,
         )
 
+        knowledge_answer: KnowledgeAnswer | None = None
+        if request.document_input is not None and request.knowledge_query is not None:
+            extracted_policy = self._run_step(
+                step_id="extract_policy_document",
+                engine_name="document_engine",
+                fn=lambda: self._document_engine.extract(request.document_input, context=ctx),  # type: ignore[arg-type]
+                traces=traces,
+            )
+            self._run_step(
+                step_id="index_policy_knowledge",
+                engine_name="knowledge_engine",
+                fn=lambda: self._knowledge_engine.index_document(extracted_policy, context=ctx),
+                traces=traces,
+            )
+            knowledge_answer = self._run_step(
+                step_id="query_policy_knowledge",
+                engine_name="knowledge_engine",
+                fn=lambda: self._knowledge_engine.query(request.knowledge_query, context=ctx),  # type: ignore[arg-type]
+                traces=traces,
+            )
+
         ml_result: MLPredictionResult | None = None
         if request.feature_vector is not None:
             ml_req = MLPredictionRequest(
@@ -387,6 +413,27 @@ class OrchestrationEngine:
                 )
             )
 
+        if (
+            knowledge_answer is not None
+            and not knowledge_answer.grounded
+            and final_status != DecisionStatus.REJECTED
+        ):
+            final_status = DecisionStatus.REQUIRES_HUMAN_REVIEW
+            requires_hitl = True
+            traces.append(
+                WorkflowStepTrace(
+                    step_id="policy_abstention_hitl_gate",
+                    engine_name="orchestration_engine",
+                    status=WorkflowStepStatus.REQUIRES_HUMAN_REVIEW,
+                    attempts=1,
+                    duration_ms=0.0,
+                    detail=(
+                        "Política sem evidência suficiente (abstenção): "
+                        "escalonado para revisão humana."
+                    ),
+                )
+            )
+
         total_ms = round((time.perf_counter() - started) * 1000.0, 3)
         return WorkflowRunResult(
             workflow_id=request.workflow_id,
@@ -396,6 +443,7 @@ class OrchestrationEngine:
             status=final_status,
             step_traces=traces,
             final_decision=decision,
+            knowledge_answer=knowledge_answer,
             ml_result=ml_result,
             requires_human_review=requires_hitl,
             total_duration_ms=total_ms,

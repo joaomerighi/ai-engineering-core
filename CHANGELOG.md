@@ -8,6 +8,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ## [Unreleased]
 
 ### Added
+- **Issue #05 (`SPEC-005`) — Primeiro Piloto Consumidor (`FinSight` / `financial_ai_lab`):**
+  - Camada fina de produto em `apps/finsight/` (`schemas.py`, `policies.py`, `service.py`, `__init__.py`) consumindo exclusivamente interfaces públicas do Core sem duplicação de motores.
+  - Suporte opcional de grounding de política (`document_engine` + `knowledge_engine`) e eco determinístico de categoria no `financial_triage_v1` em `src/ai_core/orchestration_engine/runner.py`.
+  - Manifesto do piloto em `catalog/apps/finsight-manifest.yaml`, blueprint com diagrama Mermaid em `docs/blueprint/finsight-pilot-v1.md` e validação recursiva de `catalog/**/*.yaml` em `.github/workflows/ci.yml`.
+  - Suítes `unit`, `integration` (`RT-FINSIGHT-PII`, `RT-FINSIGHT-QUOTA`, `RT-FINSIGHT-TENANT` + guardrail `ast` em `apps/finsight/`) e `evals` (`test_finsight_evals.py`), com evidências em `docs/evidence/issue-05-finsight-verify.md`.
+
+### Added (Issue #04 — SPEC-004)
 - **Issue #04 (`SPEC-004`) — ML Engine, Orchestration Engine, Control Center & API (`11/11` verificados):**
   - Novos contratos Pydantic v2 em `src/ai_core/contracts/` (`ml.py`, `orchestration.py`, `control_center.py` e `MLInferenceError`/`WorkflowExecutionError`/`ControlCenterError` em `errors.py`).
   - `src/ai_core/ml_engine/`: modelos reprodutíveis em Python puro (`DeterministicLinearScorer`, `DeterministicAnomalyDetector`) com `artifact_sha256`, seed fixa, contribuições por feature e bloqueio *fail-closed* de `NaN`/`Infinity`.

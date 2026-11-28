@@ -156,3 +156,11 @@ make run     # Sobe o servidor FastAPI local em modo MOCK (disponível após imp
 - Blueprint Mestre: [`docs/blueprint/master-blueprint-v1.md`](docs/blueprint/master-blueprint-v1.md)
 - Template de PR: [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md)
 - Changelog: [`CHANGELOG.md`](CHANGELOG.md)
+
+---
+
+## 7. Product Labs Ativos (Pilotos Consumidores do Core)
+
+| Piloto | `app_id` | Pacote | Manifesto | Blueprint | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **FinSight** (Auditoria & Triagem de Despesas) | `financial_ai_lab` | `apps/finsight` | [`catalog/apps/finsight-manifest.yaml`](catalog/apps/finsight-manifest.yaml) | [`docs/blueprint/finsight-pilot-v1.md`](docs/blueprint/finsight-pilot-v1.md) | `verified` |

@@ -1,0 +1,59 @@
+schema_version: "1.0.0"
+
+app:
+  id: "finsight"
+  name: "FinSight — Auditoria & Triagem de Despesas Corporativas"
+  app_id: "financial_ai_lab"
+  package_path: "apps/finsight"
+  status: "verified"
+  version: "0.1.0"
+  blueprint: "docs/blueprint/finsight-pilot-v1.md"
+
+finops_policy:
+  monthly_budget_usd: 0.0
+  ci_llm_mode: "MOCK"
+  fail_closed: true
+
+plans:
+  free_tier:
+    llm_requests_per_day: 20
+    llm_tokens_per_day: 15000
+    datastore_ops_per_day: 100
+    amount_hitl_threshold_brl: "1500.00"
+    max_allowed_amount_brl: "10000.00"
+  pro_tier:
+    llm_requests_per_day: 500
+    llm_tokens_per_day: 250000
+    datastore_ops_per_day: 5000
+    amount_hitl_threshold_brl: "5000.00"
+    max_allowed_amount_brl: "50000.00"
+
+decision_rules:
+  blocked_categories:
+    - "fraud_suspected"
+    - "personal_luxury"
+    - "prohibited_entertainment"
+  min_confidence_for_auto_approve: 0.85
+  require_hitl_on_pii_masked: true
+  escalate_hitl_on_ml_anomaly: true
+  escalate_hitl_on_policy_abstention: true
+
+consumed_core_entrypoints:
+  - "ai_core.contracts"
+  - "ai_core.api"
+  - "ai_core.governance_engine"
+  - "ai_core.orchestration_engine"
+  - "ai_core.control_center"
+
+forbidden_imports:
+  - "ai_core.ai_engine"
+  - "ai_core.data_engine"
+  - "ai_core.decision_engine"
+  - "ai_core.document_engine"
+  - "ai_core.knowledge_engine"
+  - "ai_core.ml_engine"
+
+test_suites:
+  - "tests/unit/test_finsight_domain.py"
+  - "tests/integration/test_finsight_e2e.py"
+  - "tests/evals/test_finsight_evals.py"

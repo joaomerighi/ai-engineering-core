@@ -48,7 +48,7 @@ jobs:
 
       - name: Validate YAML catalog files
         run: |
-          python -c "import pathlib, yaml; [yaml.safe_load(p.read_text(encoding='utf-8')) for p in sorted(pathlib.Path('catalog').glob('*.yaml'))]"
+          python -c "import pathlib, yaml; [yaml.safe_load(p.read_text(encoding='utf-8')) for p in sorted(pathlib.Path('catalog').rglob('*.yaml'))]"
 
       - name: Run Pytest (MOCK mode)
         run: pytest -v
