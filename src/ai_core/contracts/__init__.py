@@ -8,6 +8,12 @@ from ai_core.contracts.ai import (
 )
 from ai_core.contracts.audit import AuditEvent, AuditOutcome
 from ai_core.contracts.context import Environment, ExecutionContext, LLMMode, generate_trace_id
+from ai_core.contracts.control_center import (
+    ComponentCatalogEntry,
+    ControlCenterSnapshot,
+    QuotaSnapshotEntry,
+    TraceAuditSummary,
+)
 from ai_core.contracts.data import (
     DataPayloadContract,
     DataSourceType,
@@ -28,6 +34,7 @@ from ai_core.contracts.document import (
     ExtractedDocument,
 )
 from ai_core.contracts.errors import (
+    ControlCenterError,
     CoreGovernanceError,
     DataValidationError,
     DecisionPolicyError,
@@ -35,16 +42,31 @@ from ai_core.contracts.errors import (
     GovernanceErrorCode,
     KnowledgeRetrievalError,
     MissingExecutionContextError,
+    MLInferenceError,
     ModelGatewayError,
     QuotaExceededError,
     StructuredOutputValidationError,
     TenantIsolationError,
+    WorkflowExecutionError,
 )
 from ai_core.contracts.knowledge import (
     CitationSource,
     DocumentChunk,
     KnowledgeAnswer,
     KnowledgeQuery,
+)
+from ai_core.contracts.ml import (
+    FeatureVectorContract,
+    MLPredictionRequest,
+    MLPredictionResult,
+    MLTaskType,
+)
+from ai_core.contracts.orchestration import (
+    WorkflowRunRequest,
+    WorkflowRunResult,
+    WorkflowStepSpec,
+    WorkflowStepStatus,
+    WorkflowStepTrace,
 )
 from ai_core.contracts.quota import (
     QuotaBudget,
@@ -60,6 +82,9 @@ __all__ = [
     "AuditOutcome",
     "AuditedDecisionContract",
     "CitationSource",
+    "ComponentCatalogEntry",
+    "ControlCenterError",
+    "ControlCenterSnapshot",
     "CoreGovernanceError",
     "DataPayloadContract",
     "DataSourceType",
@@ -75,11 +100,16 @@ __all__ = [
     "Environment",
     "ExecutionContext",
     "ExtractedDocument",
+    "FeatureVectorContract",
     "GovernanceErrorCode",
     "KnowledgeAnswer",
     "KnowledgeQuery",
     "KnowledgeRetrievalError",
     "LLMMode",
+    "MLInferenceError",
+    "MLPredictionRequest",
+    "MLPredictionResult",
+    "MLTaskType",
     "MaskingReport",
     "MissingExecutionContextError",
     "ModelGatewayError",
@@ -94,10 +124,18 @@ __all__ = [
     "QuotaExceededError",
     "QuotaResource",
     "QuotaScope",
+    "QuotaSnapshotEntry",
     "QuotaWindow",
     "RuleEvaluation",
     "RuleSeverity",
     "StructuredOutputValidationError",
     "TenantIsolationError",
+    "TraceAuditSummary",
+    "WorkflowExecutionError",
+    "WorkflowRunRequest",
+    "WorkflowRunResult",
+    "WorkflowStepSpec",
+    "WorkflowStepStatus",
+    "WorkflowStepTrace",
     "generate_trace_id",
 ]

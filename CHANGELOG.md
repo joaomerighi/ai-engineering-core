@@ -8,6 +8,18 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ## [Unreleased]
 
 ### Added
+- **Issue #04 (`SPEC-004`) — ML Engine, Orchestration Engine, Control Center & API (`11/11` verificados):**
+  - Novos contratos Pydantic v2 em `src/ai_core/contracts/` (`ml.py`, `orchestration.py`, `control_center.py` e `MLInferenceError`/`WorkflowExecutionError`/`ControlCenterError` em `errors.py`).
+  - `src/ai_core/ml_engine/`: modelos reprodutíveis em Python puro (`DeterministicLinearScorer`, `DeterministicAnomalyDetector`) com `artifact_sha256`, seed fixa, contribuições por feature e bloqueio *fail-closed* de `NaN`/`Infinity`.
+  - `src/ai_core/orchestration_engine/`: `OrchestrationEngine` multi-motor com idempotência por `(app_id, tenant_id, idempotency_key)`, retries limitados, `WorkflowStepTrace` e workflows `financial_triage_v1` e `healthcare_grounded_triage_v1`.
+  - `src/ai_core/control_center/`: `ControlCenterService` somente leitura para catálogo vivo, cotas e traces isolados por `(app_id, tenant_id)`.
+  - `src/ai_core/api/`: FastAPI `create_app`/`app` com `GET /health`, `POST /v1/workflows/run`, `GET /v1/control-center/snapshot` e `GET /v1/control-center/traces/{trace_id}`, validação estrita de headers e mapeamento HTTP determinístico (`403`/`404`/`422`/`429`).
+  - Suítes `unit`, `integration` (HTTP + guardrail `ast` 11/11) e `evals`, com evidências em `docs/evidence/issue-04-full-core-verify.md`.
+
+### Changed (Issue #04)
+- Promoção de `ml_engine`, `orchestration_engine`, `api` e `control_center` para `status: verified` em `catalog/core-manifest.yaml` e `README.md` (`11/11` componentes verificados).
+
+### Added (Issue #03 — SPEC-003)
 - **Issue #03 (`SPEC-003`) — Document Engine & Knowledge Engine:**
   - Novos contratos Pydantic v2 em `src/ai_core/contracts/` (`document.py`, `knowledge.py` e `DocumentExtractionError`/`KnowledgeRetrievalError` em `errors.py`).
   - `src/ai_core/document_engine/`: extração determinística offline para TXT, Markdown, CSV, JSON e PDF (`SafeOfflinePdfExtractor`), cálculo de `content_sha256` e detecção de inconsistências (`DocumentQualityIssue`).

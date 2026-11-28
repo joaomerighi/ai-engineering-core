@@ -20,6 +20,9 @@ class GovernanceErrorCode(StrEnum):
     DECISION_POLICY_ERROR = "DECISION_POLICY_ERROR"
     DOCUMENT_EXTRACTION_ERROR = "DOCUMENT_EXTRACTION_ERROR"
     KNOWLEDGE_RETRIEVAL_ERROR = "KNOWLEDGE_RETRIEVAL_ERROR"
+    ML_INFERENCE_ERROR = "ML_INFERENCE_ERROR"
+    WORKFLOW_EXECUTION_ERROR = "WORKFLOW_EXECUTION_ERROR"
+    CONTROL_CENTER_ERROR = "CONTROL_CENTER_ERROR"
 
 
 class CoreGovernanceError(Exception):
@@ -179,16 +182,67 @@ class KnowledgeRetrievalError(CoreGovernanceError):
         )
 
 
+class MLInferenceError(CoreGovernanceError):
+    """Lançada pelo ml_engine quando features, modelo ou artefatos são inválidos."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            GovernanceErrorCode.ML_INFERENCE_ERROR,
+            message,
+            details=details,
+        )
+
+
+class WorkflowExecutionError(CoreGovernanceError):
+    """Lançada pelo orchestration_engine em falhas de definição ou execução de workflow."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            GovernanceErrorCode.WORKFLOW_EXECUTION_ERROR,
+            message,
+            details=details,
+        )
+
+
+class ControlCenterError(CoreGovernanceError):
+    """Lançada pelo control_center em falhas de manifesto ou consulta fora de escopo."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            GovernanceErrorCode.CONTROL_CENTER_ERROR,
+            message,
+            details=details,
+        )
+
+
 __all__ = [
+    "ControlCenterError",
     "CoreGovernanceError",
     "DataValidationError",
     "DecisionPolicyError",
     "DocumentExtractionError",
     "GovernanceErrorCode",
     "KnowledgeRetrievalError",
+    "MLInferenceError",
     "MissingExecutionContextError",
     "ModelGatewayError",
     "QuotaExceededError",
     "StructuredOutputValidationError",
     "TenantIsolationError",
+    "WorkflowExecutionError",
 ]

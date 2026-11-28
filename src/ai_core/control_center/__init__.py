@@ -1,3 +1,5 @@
-"""Control Center — Observabilidade de catálogo, saúde e cotas (scaffold Sprint 1)."""
+"""Control Center — Visão operacional de catálogo, cotas FinOps e traces."""
 
-__all__: list[str] = []
+from ai_core.control_center.service import ControlCenterService
+
+__all__ = ["ControlCenterService"]

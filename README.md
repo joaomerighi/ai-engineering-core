@@ -126,11 +126,11 @@ Fonte canônica de metadados: [`catalog/core-manifest.yaml`](catalog/core-manife
 | `document_engine` | Core Engine | `src/ai_core/document_engine` | Determinístico | `verified` |
 | `ai_engine` | Core Engine | `src/ai_core/ai_engine` | Probabilístico (Guarded) | `verified` |
 | `knowledge_engine` | Core Engine | `src/ai_core/knowledge_engine` | Híbrido Reprodutível | `verified` |
-| `ml_engine` | Core Engine | `src/ai_core/ml_engine` | Híbrido Reprodutível | `scaffolded` |
+| `ml_engine` | Core Engine | `src/ai_core/ml_engine` | Híbrido Reprodutível | `verified` |
 | `decision_engine` | Core Engine | `src/ai_core/decision_engine` | Determinístico | `verified` |
-| `orchestration_engine` | Core Engine | `src/ai_core/orchestration_engine` | Determinístico | `scaffolded` |
-| `api` | Interface | `src/ai_core/api` | Determinístico | `scaffolded` |
-| `control_center` | Control Plane | `src/ai_core/control_center` | Determinístico | `scaffolded` |
+| `orchestration_engine` | Core Engine | `src/ai_core/orchestration_engine` | Determinístico | `verified` |
+| `api` | Interface | `src/ai_core/api` | Determinístico | `verified` |
+| `control_center` | Control Plane | `src/ai_core/control_center` | Determinístico | `verified` |
 
 ---
 

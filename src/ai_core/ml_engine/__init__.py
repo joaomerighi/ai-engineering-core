@@ -1,3 +1,17 @@
-"""ML Engine — Modelos estatísticos e ML clássicos reproduzíveis (scaffold Sprint 1)."""
+"""ML Engine — Modelos clássicos determinísticos, reproduzíveis e explicáveis."""
 
-__all__: list[str] = []
+from ai_core.ml_engine.engine import MLEngine
+from ai_core.ml_engine.models import (
+    DeterministicAnomalyDetector,
+    DeterministicLinearScorer,
+    ModelOutput,
+    ReproducibleModel,
+)
+
+__all__ = [
+    "DeterministicAnomalyDetector",
+    "DeterministicLinearScorer",
+    "MLEngine",
+    "ModelOutput",
+    "ReproducibleModel",
+]

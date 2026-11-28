@@ -1,3 +1,5 @@
-"""Orchestration Engine — Pipelines DAG multi-etapas e estado (scaffold Sprint 1)."""
+"""Orchestration Engine — Execução multi-motor auditável e idempotente."""
 
-__all__: list[str] = []
+from ai_core.orchestration_engine.runner import OrchestrationEngine
+
+__all__ = ["OrchestrationEngine"]
